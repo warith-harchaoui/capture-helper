@@ -15,6 +15,8 @@ Les deux itérateurs sont toute l'idée. Chacun produit exactement ce que produi
 | Caméra | `iter_camera_frames` | un tableau par image : une grille de couleurs de pixels, hauteur × largeur × trois canaux rangés bleu, vert, rouge : le format `BGR uint8` qu'utilisent OpenCV et le reste de la suite | `extract_frames` chez [video-helper](https://github.com/warith-harchaoui/video-helper) |
 | Micro | `iter_mic_audio` | des `MicFrame` : de petits blocs de mesures audio brutes prises dans le temps, au format standard de modulation par impulsions codées (PCM) | `extract_audio_stream` chez [podcast-helper](https://github.com/warith-harchaoui/podcast-helper) |
 
+Laissez une [⭐️](https://github.com/warith-harchaoui/capture-helper) sur GitHub si mon aide le mérite.
+
 Ce tableau est tout le bénéfice : comme les deux itérateurs parlent les formes que parlent leurs jumelles, un code écrit pour un fichier vidéo enregistré ou pour un podcast téléchargé tourne sans modification sur une caméra ou un micro en direct.
 
 L'interface graphique se pose par-dessus. On glisse plusieurs sources en direct sur un canevas, on les prévisualise dans le navigateur, puis on enregistre la disposition comme une scène JSON réutilisable que la CLI ou l'API rejoueront plus tard. Les deux itérateurs sont le socle stable ; le configurateur de scènes, arrivé plus tard, s'appuie dessus.

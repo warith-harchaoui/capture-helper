@@ -15,6 +15,8 @@ The two iterators are the whole idea. Each emits exactly what its sibling packag
 | Camera | `iter_camera_frames` | one array per frame: a grid of pixel colours, height × width × three channels stored blue, green, red: the `BGR uint8` format OpenCV and this suite use | [video-helper](https://github.com/warith-harchaoui/video-helper)'s `extract_frames` |
 | Microphone | `iter_mic_audio` | `MicFrame` chunks: small blocks of raw audio measurements taken over time, in the standard pulse-code modulation (PCM) format | [podcast-helper](https://github.com/warith-harchaoui/podcast-helper)'s `extract_audio_stream` |
 
+Drop a [⭐️](https://github.com/warith-harchaoui/capture-helper) on GitHub if my help deserves it.
+
 That table is the payoff: because both iterators speak the shapes their siblings speak, code written against a recorded video file or a downloaded podcast runs unchanged against a live camera or microphone.
 
 The GUI sits on top. Drag several live sources onto a canvas, preview them in the browser, then save the layout as a reusable JSON scene the CLI or the API can replay later. The two iterators are the stable foundation; the scene configurator, added more recently, builds on them.
