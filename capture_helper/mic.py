@@ -41,14 +41,16 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator
 from typing import TypedDict
 
 import numpy as np
-import os_helper as osh
 from numpy.typing import NDArray
 
 from .sources import Source, ffmpeg_input_args
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Public types
@@ -226,7 +228,7 @@ async def iter_mic_audio(
         target_sample_rate=target_sample_rate,
         to_mono=to_mono,
     )
-    osh.debug("capture-helper: mic ffmpeg cmd: %s", " ".join(cmd))
+    logger.debug("capture-helper: mic ffmpeg cmd: %s", " ".join(cmd))
 
     # Channel count: 1 in to_mono mode, else 2. We DON'T ffprobe the live
     # device (probing a busy device is fragile across OSes, and many devices
@@ -323,8 +325,8 @@ async def iter_mic_audio(
                 try:
                     await asyncio.wait_for(proc.wait(), timeout=5.0)
                 except asyncio.TimeoutError:
-                    osh.warning("capture-helper: mic ffmpeg (pid %s) survived a kill", proc.pid)
+                    logger.warning("capture-helper: mic ffmpeg (pid %s) survived a kill", proc.pid)
             discard_task.cancel()
         err = (await proc.stderr.read()).decode("utf-8", errors="replace").strip()
         if err and proc.returncode not in (0, None):
-            osh.warning("capture-helper mic ffmpeg stderr: %s", err)
+            logger.warning("capture-helper mic ffmpeg stderr: %s", err)

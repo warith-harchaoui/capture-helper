@@ -53,6 +53,7 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 from __future__ import annotations
 
 import json
+import logging
 import os
 import tempfile
 import uuid
@@ -62,6 +63,8 @@ from typing import Any, TypedDict
 import os_helper as osh
 
 from .sources import Source, SourceKind, list_sources, pick_source
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -449,7 +452,7 @@ def save_scene(scene: Scene, path: str | Path) -> str:
 
     # Pretty-print for human diffability; scenes are small and mostly hand-read.
     _atomic_write_text(out, json.dumps(scene, indent=2, ensure_ascii=False))
-    osh.info("capture-helper: saved scene %r -> %s", scene["name"], str(out))
+    logger.info("capture-helper: saved scene %r -> %s", scene["name"], str(out))
     return str(out.resolve())
 
 

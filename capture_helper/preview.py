@@ -29,16 +29,18 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 
 from __future__ import annotations
 
+import logging
 import shutil
 import subprocess
 from collections.abc import Iterator
 
 import numpy as np
-import os_helper as osh
 
 from .camera import iter_camera_frames
 from .mic import iter_mic_audio
 from .sources import Source
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -411,7 +413,7 @@ async def mic_level(
     # No audio at all (permission denied / no device) → report silence rather
     # than raising, so the GUI meter simply stays at the floor.
     if not chunks:
-        osh.warning("capture-helper: mic_level captured no audio (permission denied?)")
+        logger.warning("capture-helper: mic_level captured no audio (permission denied?)")
         return {"rms": 0.0, "rms_dbfs": -120.0, "peak": 0.0, "peak_dbfs": -120.0}
 
     audio = np.concatenate([c.reshape(-1) for c in chunks])

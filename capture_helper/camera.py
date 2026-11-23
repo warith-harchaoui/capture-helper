@@ -38,14 +38,16 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 
 from __future__ import annotations
 
+import logging
 import shutil
 import subprocess
 from collections.abc import Iterator
 
 import numpy as np
-import os_helper as osh
 
 from .sources import Source, ffmpeg_input_args
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Constants — output pixel format
@@ -247,7 +249,7 @@ def iter_camera_frames(
         output_height=output_height,
         pad_color=pad_color,
     )
-    osh.debug("capture-helper: camera ffmpeg cmd: %s", " ".join(cmd))
+    logger.debug("capture-helper: camera ffmpeg cmd: %s", " ".join(cmd))
 
     # Frame dimensions we need to know up front to read fixed-size chunks
     # from ffmpeg's stdout. If the caller specified an explicit output
@@ -290,7 +292,7 @@ def iter_camera_frames(
                 # via os-helper's logging and stop iterating.
                 err = (proc.stderr.read() or b"").decode("utf-8", errors="replace").strip()
                 if err:
-                    osh.warning("capture-helper camera ffmpeg stderr: %s", err)
+                    logger.warning("capture-helper camera ffmpeg stderr: %s", err)
                 if yielded == 0:
                     raise RuntimeError(
                         "ffmpeg exited before yielding a frame — common causes: "
