@@ -189,7 +189,7 @@ périphérique.
 | v1.0.0 | Contrats gelés | Les contrats des itérateurs cessent d'être provisoires ; la CI devient une porte bloquante plutôt qu'un rapport |
 | v1.1.0 | MCP | L'app FastAPI réexposée en outils MCP (`capture-helper-mcp`, extra `[mcp]`) |
 | v1.6 | Une porte par surface | Une seule ligne de commande `click` remplace le couple argparse / click ; les chaînes de la GUI passent à un catalogue `gettext` |
-| **v1.7** (actuelle : 1.7.0) | Loggers nommés | Chaque module logue sous son propre nom (`logging.getLogger(__name__)`) |
+| **v1.7** (actuelle : 1.7.1) | Loggers nommés | Chaque module logue sous son propre nom (`logging.getLogger(__name__)`) |
 | **ensuite** | INPUT étendue | Capture d'écran ou de fenêtre ; chaîne de filtres de base (porte de bruit, gain, redimensionnement) |
 | **plus tard** | PROCESS | Mixeur multi-sources : `mix_audio([sources], levels=[...])` + `compose_video([sources], layout=...)`, rejouant une scène enregistrée vers une sortie unique |
 
