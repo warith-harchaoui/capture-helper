@@ -5,7 +5,7 @@ MCP tools, so any MCP-aware host (an agent runtime, an IDE integration, a
 custom shell) can call the camera/microphone capture layer as first-class
 tools: device enumeration and selection, one-shot camera/mic capture, live
 preview (JPEG/MJPEG/mic level), and the scene configurator (save/load/
-auto-populate). Uses `fastapi-mcp` (https://github.com/tadata-org/fastapi_mcp):
+auto-populate). Uses `fastmcp` (https://github.com/tadata-org/fastmcp):
 one wrapper publishes the whole existing HTTP surface, so the routes are
 never duplicated.
 
@@ -16,7 +16,7 @@ machine running this server. An agent calling them will trigger an actual
 hardware capture, not a simulation — treat them with the same care as any
 other tool that touches physical I/O.
 
-Install the extra to pull in ``fastapi-mcp``::
+Install the extra to pull in ``fastmcp``::
 
     pip install "capture-helper[mcp]"
 
@@ -32,8 +32,10 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 try:
-    from fastapi_mcp import FastApiMCP
+    from fastmcp import FastMCP
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
     raise ImportError(
         'The MCP surface needs the [mcp] extra: pip install "capture-helper[mcp]"'
@@ -44,10 +46,10 @@ from capture_helper.api import app
 
 # Publish the HTTP endpoints (sources / pick / input-args / capture / preview /
 # scene) as MCP tools.
-mcp = FastApiMCP(
-    app,
+mcp = FastMCP.from_fastapi(
+    app=app,
     name="capture-helper",
-    description=(
+    instructions=(
         "capture-helper MCP tools: enumerate and select local camera/microphone "
         "devices, capture short camera-frame or microphone clips, live preview "
         "(JPEG snapshot, MJPEG stream, mic level), and the reusable scene "
@@ -55,12 +57,19 @@ mcp = FastApiMCP(
         "local camera or microphone — see this module's docstring."
     ),
 )
-# Newer fastapi-mcp splits mount() into transport-specific mount_http(); fall back to
-# the legacy mount() so a range of fastapi-mcp versions keeps working.
-if hasattr(mcp, "mount_http"):
-    mcp.mount_http()
-else:  # pragma: no cover - legacy fastapi-mcp
-    mcp.mount()
+_mcp_app = mcp.http_app(path="/mcp", json_response=True)
+_orig_lifespan = app.router.lifespan_context
+
+
+@asynccontextmanager
+async def _mcp_lifespan(target_app):
+    async with _orig_lifespan(target_app), _mcp_app.lifespan(target_app):
+        yield
+
+
+app.router.lifespan_context = _mcp_lifespan
+for _route in _mcp_app.routes:
+    app.router.routes.append(_route)
 
 
 def main(argv: list[str] | None = None) -> None:

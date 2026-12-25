@@ -45,30 +45,18 @@ api = [
     "uvicorn>=0.30,<1",
     "python-multipart>=0.0.9,<1",
 ]
-# MCP surface (capture_helper.mcp) — fastapi-mcp wraps the FastAPI app, so it
+# MCP surface (capture_helper.mcp) — fastmcp wraps the FastAPI app, so it
 # needs the api extra's runtime deps too.
 mcp = [
     "capture-helper[api]",
-    "fastapi-mcp>=0.3,<1",
-    # Cap the MCP SDK below 2.0: fastapi-mcp 0.4.0 declares only `mcp>=1.12`
-    # (no upper bound), but mcp 2.0.0 changed the low-level `Server.__init__`
-    # signature and breaks fastapi-mcp at import. Pin to the 1.x line until
-    # fastapi-mcp ships a 2.x-compatible release (same issue hit md2star).
-    "mcp>=1.12,<2",
+    "fastmcp>=3.4,<4; python_version < '3.11'",
+    "fastmcp>=4.0,<5; python_version >= '3.11'",
 ]
 # `dev` keeps the bar low for CI — pytest + httpx (for FastAPI TestClient)
 # + the fastapi/mcp stack so surface-smoke tests can run without extra
 # install steps. click is NOT listed here: it is a core dependency now,
 # since the CLI it builds is the only one this package has.
-dev = [
-    "pytest>=8", "pytest-timeout>=2.3",
-    "pytest-asyncio>=0.24",
-    "httpx>=0.27",
-    "fastapi>=0.111,<1",
-    "python-multipart>=0.0.9,<1",
-    "fastapi-mcp>=0.3,<1",
-    "mcp>=1.12,<2",
-]
+dev = ["pytest>=8", "pytest-timeout>=2.3", "pytest-asyncio>=0.24", "httpx>=0.27", "fastapi>=0.111,<1", "python-multipart>=0.0.9,<1", "fastmcp>=3.4,<4; python_version < '3.11'", "fastmcp>=4.0,<5; python_version >= '3.11'"]
 
 [project.scripts]
 # The click CLI — the only command line this package has. click is a core
