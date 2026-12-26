@@ -147,7 +147,13 @@ def test_snapshot_jpeg_asks_the_camera_for_a_frame_rate(monkeypatch) -> None:
 
     monkeypatch.setattr(preview_mod, "iter_camera_frames", _fake_iter)
     monkeypatch.setattr(preview_mod, "frame_to_jpeg", lambda frame, quality: b"jpg")
-    cam = {"kind": "camera", "name": "x", "index": 0, "platform": "darwin", "driver": "avfoundation"}
+    cam = {
+        "kind": "camera",
+        "name": "x",
+        "index": 0,
+        "platform": "darwin",
+        "driver": "avfoundation",
+    }
     assert preview_mod.snapshot_jpeg(cam) == b"jpg"
     assert seen["fps"] == preview_mod.DEFAULT_PREVIEW_FPS
     preview_mod.snapshot_jpeg(cam, fps=5.0)

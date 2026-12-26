@@ -464,7 +464,7 @@ def test_camera_stream_raises_when_ffmpeg_fails_after_frames(
     )
     got = 0
     with pytest.raises(RuntimeError, match="camera unplugged"):
-        for _ in ch.iter_camera_frames(_CAM, output_width=4, output_height=2):
+        for _ in ch.iter_camera_frames(_CAM, output_width=4, output_height=2, fps=30):
             got += 1
     assert got == 2
 
@@ -476,7 +476,7 @@ def test_camera_stream_ends_quietly_when_ffmpeg_exits_zero(
 
     ok = _TWO_CAM_FRAMES_THEN_FAIL.replace("sys.exit(1)", "sys.exit(0)")
     monkeypatch.setattr(cam_mod, "_build_ffmpeg_cmd", lambda *a, **k: _child(ok))
-    frames = list(ch.iter_camera_frames(_CAM, output_width=4, output_height=2))
+    frames = list(ch.iter_camera_frames(_CAM, output_width=4, output_height=2, fps=30))
     assert len(frames) == 2
 
 
@@ -488,5 +488,7 @@ def test_camera_stream_stopped_by_consumer_never_raises(
     monkeypatch.setattr(
         cam_mod, "_build_ffmpeg_cmd", lambda *a, **k: _child(_TWO_CAM_FRAMES_THEN_FAIL)
     )
-    frames = list(ch.iter_camera_frames(_CAM, output_width=4, output_height=2, max_frames=1))
+    frames = list(
+        ch.iter_camera_frames(_CAM, output_width=4, output_height=2, fps=30, max_frames=1)
+    )
     assert len(frames) == 1

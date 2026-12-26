@@ -39,8 +39,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import struct
 import sys
 import wave
+import zlib
 from pathlib import Path
 
 import click
@@ -133,6 +135,42 @@ def input_args_cmd(kind: str, name: str | None, index: int | None) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _png_bytes(frame: np.ndarray) -> bytes:
+    """Encode one ``(height, width, 3)`` bgr24 frame as an 8-bit RGB PNG.
+
+    Standard library only (zlib + struct): an image dependency for a few
+    frames written from the shell would weigh more than it gives. Raw bgr24
+    files opened in no viewer, so a newcomer had to guess width, height and
+    channel order to see a single frame.
+
+    Parameters
+    ----------
+    frame : np.ndarray
+        ``uint8`` array of shape ``(height, width, 3)``, channels B, G, R.
+
+    Returns
+    -------
+    bytes
+        A complete PNG file.
+    """
+    height, width = frame.shape[:2]
+    rgb = np.ascontiguousarray(frame[:, :, ::-1], dtype=np.uint8)
+    # Each scanline starts with filter type 0 (none).
+    raw = b"".join(b"\x00" + rgb[row].tobytes() for row in range(height))
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        body = tag + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)  # 8-bit RGB
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(raw, 6))
+        + chunk(b"IEND", b"")
+    )
+
+
 @cli.command("capture-camera")
 @click.option("--name", default=None, help="Case-insensitive substring on the device name.")
 @click.option("--index", type=int, default=None, help="Exact index match.")
@@ -160,6 +198,14 @@ def input_args_cmd(kind: str, name: str | None, index: int | None) -> None:
 @click.option(
     "--max-frames", type=int, default=30, show_default=True, help="Stop after this many frames."
 )
+@click.option(
+    "--format",
+    "image_format",
+    type=click.Choice(["png", "bgr24"]),
+    default="png",
+    show_default=True,
+    help="png opens in any viewer; bgr24 is the raw frame, width x height x 3 bytes, B G R.",
+)
 def capture_camera_cmd(
     name: str | None,
     index: int | None,
@@ -171,8 +217,9 @@ def capture_camera_cmd(
     output_height: int | None,
     pad_color: str,
     max_frames: int,
+    image_format: str,
 ) -> None:
-    """Capture N frames from a camera and write raw bgr24 files to ``--output-dir``."""
+    """Capture N frames from a camera and write them to ``--output-dir``, PNG by default."""
     src = pick_source("camera", name_substring=name, index=index)
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -188,8 +235,8 @@ def capture_camera_cmd(
             max_frames=max_frames,
         )
     ):
-        p = out_dir / f"frame_{i:06d}.bgr24"
-        p.write_bytes(frame.tobytes())
+        p = out_dir / f"frame_{i:06d}.{image_format}"
+        p.write_bytes(_png_bytes(frame) if image_format == "png" else frame.tobytes())
         click.echo(str(p))
 
 

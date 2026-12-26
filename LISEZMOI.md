@@ -166,34 +166,19 @@ Les deux mêmes étapes depuis le terminal :
 capture-helper list-sources
 capture-helper capture-camera --output-dir frames/ \
     --output-width 480 --output-height 270 --fps 30 --max-frames 3
-# frames/frame_000000.bgr24
-# frames/frame_000001.bgr24
-# frames/frame_000002.bgr24
+# frames/frame_000000.png
+# frames/frame_000001.png
+# frames/frame_000002.png
 ```
 
 **Passez `fps`.** Sur macOS, le pilote `avfoundation` se bloque au lieu
 d'échouer dès que la fréquence d'images reste libre ou vaut une valeur que le
-périphérique n'offre pas : un appel caméra sans `fps=` peut donc rester
-suspendu indéfiniment au lieu de lever une erreur. La section
+périphérique n'offre pas. Sur macOS, un appel caméra sans `fps=` lève désormais
+aussitôt une erreur qui nomme le remède ; une fréquence que le périphérique
+n'offre pas bloque encore. La section
 `## Dépannage` d'[EXEMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXEMPLES.md)
 détaille le diagnostic, dont la façon de lister les modes acceptés par un
 périphérique.
-
-## Feuille de route
-
-| Version | Couche | Périmètre |
-|---|---|---|
-| v0.0.1 | Squelette INPUT | `list_sources` + types |
-| v0.1.0 | INPUT | `pick_source(...)`, `iter_camera_frames(source, ...)`, `iter_mic_audio(source, ...)` ; compose avec les contrats de video-helper et podcast-helper |
-| v0.3.0 | SCÈNES + GUI | Modèle de scène (save / load / validate / resolve), primitives de prévisualisation en direct (JPEG / MJPEG caméra, niveau micro), configurateur de scène multi-sources en direct dans le navigateur à `/gui` |
-| v1.0.0 | Contrats gelés | Les contrats des itérateurs cessent d'être provisoires ; la CI devient une porte bloquante plutôt qu'un rapport |
-| v1.1.0 | MCP | L'app FastAPI réexposée en outils MCP (`capture-helper-mcp`, extra `[mcp]`) |
-| v1.6 | Une porte par surface | Une seule ligne de commande `click` remplace le couple argparse / click ; les chaînes de la GUI passent à un catalogue `gettext` |
-| **v1.7** (actuelle : 1.7.1) | Loggers nommés | Chaque module logue sous son propre nom (`logging.getLogger(__name__)`) |
-| **ensuite** | INPUT étendue | Capture d'écran ou de fenêtre ; chaîne de filtres de base (porte de bruit, gain, redimensionnement) |
-| **plus tard** | PROCESS | Mixeur multi-sources : `mix_audio([sources], levels=[...])` + `compose_video([sources], layout=...)`, rejouant une scène enregistrée vers une sortie unique |
-
-Pour un cookbook complet (chaînes d'entrée ffmpeg par système d'exploitation, capture d'instantané, prévisualisation en direct, sauvegarde et chargement de scène, câblage ASR / VAD), voir [📋 EXEMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXEMPLES.md). Pour le catalogue exhaustif de déclencheurs, voir [📋 TRIGGERS.md](https://github.com/warith-harchaoui/capture-helper/blob/main/TRIGGERS.md).
 
 ## Exposition multi-surface
 
@@ -267,6 +252,22 @@ Un crate compagnon, [`capture-helper-rs`](https://github.com/warith-harchaoui/ca
 Pas de caméra, pas de GUI, pas de vidéo : uniquement le cœur de capture audio.
 
 L'intérêt : il parle directement à CoreAudio/WASAPI/ALSA-PulseAudio-JACK-PipeWire, donc il n'a besoin ni de `ffmpeg` ni d'un runtime Python sur la machine cible. Plus adapté quand la capture micro en direct est embarquée dans une application Rust (application native, appareil embarqué) plutôt qu'orchestrée depuis Python.
+
+## Feuille de route
+
+| Version | Couche | Périmètre |
+|---|---|---|
+| v0.0.1 | Squelette INPUT | `list_sources` + types |
+| v0.1.0 | INPUT | `pick_source(...)`, `iter_camera_frames(source, ...)`, `iter_mic_audio(source, ...)` ; compose avec les contrats de video-helper et podcast-helper |
+| v0.3.0 | SCÈNES + GUI | Modèle de scène (save / load / validate / resolve), primitives de prévisualisation en direct (JPEG / MJPEG caméra, niveau micro), configurateur de scène multi-sources en direct dans le navigateur à `/gui` |
+| v1.0.0 | Contrats gelés | Les contrats des itérateurs cessent d'être provisoires ; la CI devient une porte bloquante plutôt qu'un rapport |
+| v1.1.0 | MCP | L'app FastAPI réexposée en outils MCP (`capture-helper-mcp`, extra `[mcp]`) |
+| v1.6 | Une porte par surface | Une seule ligne de commande `click` remplace le couple argparse / click ; les chaînes de la GUI passent à un catalogue `gettext` |
+| **v1.7** (actuelle : 1.7.1) | Loggers nommés | Chaque module logue sous son propre nom (`logging.getLogger(__name__)`) |
+| **ensuite** | INPUT étendue | Capture d'écran ou de fenêtre ; chaîne de filtres de base (porte de bruit, gain, redimensionnement) |
+| **plus tard** | PROCESS | Mixeur multi-sources : `mix_audio([sources], levels=[...])` + `compose_video([sources], layout=...)`, rejouant une scène enregistrée vers une sortie unique |
+
+Pour un cookbook complet (chaînes d'entrée ffmpeg par système d'exploitation, capture d'instantané, prévisualisation en direct, sauvegarde et chargement de scène, câblage ASR / VAD), voir [📋 EXEMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXEMPLES.md). Pour le catalogue exhaustif de déclencheurs, voir [📋 TRIGGERS.md](https://github.com/warith-harchaoui/capture-helper/blob/main/TRIGGERS.md).
 
 ## Auteur
 

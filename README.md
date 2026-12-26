@@ -163,33 +163,17 @@ The same two steps from the shell:
 capture-helper list-sources
 capture-helper capture-camera --output-dir frames/ \
     --output-width 480 --output-height 270 --fps 30 --max-frames 3
-# frames/frame_000000.bgr24
-# frames/frame_000001.bgr24
-# frames/frame_000002.bgr24
+# frames/frame_000000.png
+# frames/frame_000001.png
+# frames/frame_000002.png
 ```
 
 **Pass `fps`.** On macOS the `avfoundation` driver blocks instead of failing
 when the frame rate is left unset, or set to a value the device does not
-actually offer, so a camera call without `fps=` can hang indefinitely rather
-than raise. `## Troubleshooting` in
+actually offer. A camera call without `fps=` now raises at once on macOS,
+naming the fix; a rate the device does not offer still hangs. `## Troubleshooting` in
 [EXAMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXAMPLES.md)
 has the details, including how to list the modes a device accepts.
-
-## Roadmap
-
-| Version | Layer | Scope |
-|---|---|---|
-| v0.0.1 | INPUT scaffold | `list_sources` + types |
-| v0.1.0 | INPUT | `pick_source(...)`, `iter_camera_frames(source, ...)`, `iter_mic_audio(source, ...)`; composes with the video-helper / podcast-helper contracts |
-| v0.3.0 | SCENES + GUI | Scene model (save / load / validate / resolve), live-preview primitives (camera JPEG / MJPEG, mic level), and the browser-based live multi-source scene configurator at `/gui` |
-| v1.0.0 | Contracts frozen | The iterator contracts stop being provisional; CI becomes a blocking gate rather than a report |
-| v1.1.0 | MCP | The FastAPI app re-exposed as MCP tools (`capture-helper-mcp`, `[mcp]` extra) |
-| v1.6 | One door per surface | A single `click` command line replaces the argparse / click pair, and the GUI's strings move to a `gettext` catalogue |
-| **v1.7** (current: 1.7.1) | Named loggers | Every module logs under its own name (`logging.getLogger(__name__)`) |
-| **next** | INPUT extended | Screen / window capture; basic filter chain (noise gate, gain, scale) |
-| **later** | PROCESS | Multi-source mixer: `mix_audio([sources], levels=[...])` + `compose_video([sources], layout=...)`, running a saved scene into a single output |
-
-For a full cookbook (per-OS ffmpeg input strings, snapshot capture, live preview, scene save/load, ASR / VAD wiring), see [📋 EXAMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXAMPLES.md). For the exhaustive trigger catalogue, see [📋 TRIGGERS.md](https://github.com/warith-harchaoui/capture-helper/blob/main/TRIGGERS.md).
 
 ## Multi-surface exposure
 
@@ -264,6 +248,22 @@ talks to CoreAudio/WASAPI/ALSA-PulseAudio-JACK-PipeWire directly, so it needs
 neither `ffmpeg` nor a Python runtime on the target machine. That makes it the better fit
 when live mic capture is embedded inside a Rust application (a native app, an
 embedded device) rather than orchestrated from Python.
+
+## Roadmap
+
+| Version | Layer | Scope |
+|---|---|---|
+| v0.0.1 | INPUT scaffold | `list_sources` + types |
+| v0.1.0 | INPUT | `pick_source(...)`, `iter_camera_frames(source, ...)`, `iter_mic_audio(source, ...)`; composes with the video-helper / podcast-helper contracts |
+| v0.3.0 | SCENES + GUI | Scene model (save / load / validate / resolve), live-preview primitives (camera JPEG / MJPEG, mic level), and the browser-based live multi-source scene configurator at `/gui` |
+| v1.0.0 | Contracts frozen | The iterator contracts stop being provisional; CI becomes a blocking gate rather than a report |
+| v1.1.0 | MCP | The FastAPI app re-exposed as MCP tools (`capture-helper-mcp`, `[mcp]` extra) |
+| v1.6 | One door per surface | A single `click` command line replaces the argparse / click pair, and the GUI's strings move to a `gettext` catalogue |
+| **v1.7** (current: 1.7.1) | Named loggers | Every module logs under its own name (`logging.getLogger(__name__)`) |
+| **next** | INPUT extended | Screen / window capture; basic filter chain (noise gate, gain, scale) |
+| **later** | PROCESS | Multi-source mixer: `mix_audio([sources], levels=[...])` + `compose_video([sources], layout=...)`, running a saved scene into a single output |
+
+For a full cookbook (per-OS ffmpeg input strings, snapshot capture, live preview, scene save/load, ASR / VAD wiring), see [📋 EXAMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXAMPLES.md). For the exhaustive trigger catalogue, see [📋 TRIGGERS.md](https://github.com/warith-harchaoui/capture-helper/blob/main/TRIGGERS.md).
 
 ## Author
 

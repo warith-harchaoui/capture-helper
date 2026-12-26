@@ -198,3 +198,56 @@ def test_scene_auto_emits_valid_json():
     scene = json.loads(result.output)
     assert scene["name"] == "ci"
     assert isinstance(scene["sources"], list)
+
+
+def test_png_frames_decode_to_the_captured_pixels():
+    """``capture-camera`` writes PNG by default: raw bgr24 opened in no viewer."""
+    import struct
+    import zlib
+
+    import numpy as np
+
+    from capture_helper.cli import _png_bytes
+
+    frame = np.zeros((2, 3, 3), np.uint8)
+    frame[0, 0] = (255, 0, 0)  # blue, in B G R order
+    frame[1, 2] = (0, 0, 255)  # red
+    png = _png_bytes(frame)
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height = struct.unpack(">II", png[16:24])
+    assert (width, height) == (3, 2)
+    idat_len = struct.unpack(">I", png[33:37])[0]
+    raw = zlib.decompress(png[41 : 41 + idat_len])
+    rows = [raw[r * 10 + 1 : r * 10 + 10] for r in range(2)]  # skip each filter byte
+    assert rows[0][:3] == bytes((0, 0, 255))  # blue comes out as RGB (0, 0, 255)
+    assert rows[1][6:9] == bytes((255, 0, 0))
+
+
+def test_no_match_names_the_shell_command(monkeypatch):
+    """A shell user was told to "call list_sources('camera')", a Python call."""
+    import pytest
+
+    from capture_helper import sources
+
+    one = {"kind": "camera", "name": "FaceTime HD Camera", "index": 0}
+    monkeypatch.setattr(sources, "list_sources", lambda kind: [one])
+    with pytest.raises(ValueError, match="capture-helper list-sources --kind camera"):
+        sources.pick_source("camera", name_substring="no-such-device-xyz")
+
+
+def test_macos_camera_without_fps_refuses_instead_of_hanging(monkeypatch):
+    """avfoundation blocks forever without a frame rate; the call now says so."""
+    import pytest
+
+    from capture_helper import camera
+
+    monkeypatch.setattr(camera.sys, "platform", "darwin")
+    monkeypatch.setattr(camera.shutil, "which", lambda name: name)  # "ffmpeg is on PATH"
+    monkeypatch.setattr(
+        camera.subprocess, "Popen", lambda *a, **k: pytest.fail("ffmpeg launched without fps")
+    )
+    from tests.test_v01_features import _CAM
+
+    frames = camera.iter_camera_frames(_CAM, output_width=64, output_height=36)
+    with pytest.raises(ValueError, match="pass fps=30"):
+        next(frames)

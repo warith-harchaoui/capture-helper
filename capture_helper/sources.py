@@ -396,7 +396,8 @@ def pick_source(
             f"No {kind} matches constraints "
             f"(name_substring={name_substring!r}, index={index!r}). "
             f"Catalog had {len(catalog)} candidate(s); "
-            f"call list_sources({kind!r}) to inspect."
+            f"list them with `capture-helper list-sources --kind {kind}` "
+            f"or list_sources({kind!r}) in Python."
         )
     return matching[0]
 

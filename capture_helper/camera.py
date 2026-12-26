@@ -41,6 +41,7 @@ from __future__ import annotations
 import logging
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterator
 
 import numpy as np
@@ -270,6 +271,16 @@ def iter_camera_frames(
             "(output_width, output_height) so the raw byte stream can be "
             "reshaped. Set at least one pair, or query the device's modes "
             "ahead of time."
+        )
+
+    if fps is None and sys.platform == "darwin":
+        # avfoundation blocks forever, it does not fail, when no frame rate
+        # is given: the README warned, and still the call hung. Refusing
+        # here turns a silent hang into one line that says what to pass.
+        raise ValueError(
+            "On macOS the camera needs an explicit frame rate: pass fps=30 "
+            "(or --fps 30 on the command line), or a rate the device lists in "
+            '`ffmpeg -f avfoundation -list_devices true -i ""`.'
         )
 
     bytes_per_frame = out_w * out_h * _BYTES_PER_PIXEL
