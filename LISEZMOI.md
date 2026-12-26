@@ -175,7 +175,7 @@ capture-helper capture-camera --output-dir frames/ \
 d'échouer dès que la fréquence d'images reste libre ou vaut une valeur que le
 périphérique n'offre pas. Sur macOS, un appel caméra sans `fps=` lève désormais
 aussitôt une erreur qui nomme le remède ; une fréquence que le périphérique
-n'offre pas bloque encore. La section
+n'offre pas lève `TimeoutError` après 15 s sans image (`first_frame_timeout=`). La section
 `## Dépannage` d'[EXEMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXEMPLES.md)
 détaille le diagnostic, dont la façon de lister les modes acceptés par un
 périphérique.

@@ -171,7 +171,8 @@ capture-helper capture-camera --output-dir frames/ \
 **Pass `fps`.** On macOS the `avfoundation` driver blocks instead of failing
 when the frame rate is left unset, or set to a value the device does not
 actually offer. A camera call without `fps=` now raises at once on macOS,
-naming the fix; a rate the device does not offer still hangs. `## Troubleshooting` in
+naming the fix; a rate the device does not offer raises `TimeoutError`
+after 15 s without a frame (`first_frame_timeout=`). `## Troubleshooting` in
 [EXAMPLES.md](https://github.com/warith-harchaoui/capture-helper/blob/main/EXAMPLES.md)
 has the details, including how to list the modes a device accepts.
 

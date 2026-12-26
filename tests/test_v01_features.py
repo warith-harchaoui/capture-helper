@@ -492,3 +492,21 @@ def test_camera_stream_stopped_by_consumer_never_raises(
         ch.iter_camera_frames(_CAM, output_width=4, output_height=2, fps=30, max_frames=1)
     )
     assert len(frames) == 1
+
+
+def test_a_camera_that_never_sends_a_frame_times_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A frame rate the device does not offer made avfoundation wait forever."""
+    import time
+
+    import capture_helper.camera as cam_mod
+
+    silent = "import time\ntime.sleep(60)\n"
+    monkeypatch.setattr(cam_mod, "_build_ffmpeg_cmd", lambda *a, **k: _child(silent))
+    start = time.monotonic()
+    with pytest.raises(TimeoutError, match="does not offer fps=30"):
+        next(
+            ch.iter_camera_frames(
+                _CAM, output_width=4, output_height=2, fps=30, first_frame_timeout=0.5
+            )
+        )
+    assert time.monotonic() - start < 30

@@ -42,6 +42,7 @@ import logging
 import shutil
 import subprocess
 import sys
+import threading
 from collections.abc import Iterator
 
 import numpy as np
@@ -163,6 +164,7 @@ def iter_camera_frames(
     output_height: int | None = None,
     pad_color: str = "black",
     max_frames: int | None = None,
+    first_frame_timeout: float | None = 15.0,
 ) -> Iterator[np.ndarray]:
     """
     Yield live camera frames as numpy BGR uint8 arrays.
@@ -201,6 +203,11 @@ def iter_camera_frames(
         Stop after yielding this many frames. ``None`` (default) =
         unbounded — runs until the source disconnects or the consumer
         breaks.
+    first_frame_timeout : float, optional
+        Seconds to wait for the first frame before stopping ffmpeg and
+        raising :class:`TimeoutError` (default 15). A frame rate the device
+        does not offer otherwise hangs forever on macOS. ``None`` waits
+        without limit.
 
     Yields
     ------
@@ -291,6 +298,20 @@ def iter_camera_frames(
     assert proc.stdout is not None  # pyright/typecheck guard
     assert proc.stderr is not None
 
+    # A frame rate the device does not offer makes avfoundation wait forever
+    # instead of failing. A timer kills ffmpeg if no first frame arrives, so the
+    # short read below turns the hang into an error that names the cause.
+    timed_out = threading.Event()
+
+    def _give_up() -> None:
+        timed_out.set()
+        proc.kill()
+
+    watchdog = threading.Timer(first_frame_timeout, _give_up) if first_frame_timeout else None
+    if watchdog is not None:
+        watchdog.daemon = True
+        watchdog.start()
+
     yielded = 0
     try:
         while True:
@@ -304,6 +325,13 @@ def iter_camera_frames(
                 err = (proc.stderr.read() or b"").decode("utf-8", errors="replace").strip()
                 if err:
                     logger.warning("capture-helper camera ffmpeg stderr: %s", err)
+                if yielded == 0 and timed_out.is_set():
+                    raise TimeoutError(
+                        f"no frame within {first_frame_timeout:g} s: the camera most likely "
+                        f"does not offer fps={fps} at this size. List its modes with "
+                        '`ffmpeg -f avfoundation -list_devices true -i ""` (macOS) or '
+                        "`v4l2-ctl --list-formats-ext` (Linux), or raise first_frame_timeout."
+                    )
                 if yielded == 0:
                     raise RuntimeError(
                         "ffmpeg exited before yielding a frame — common causes: "
@@ -327,12 +355,16 @@ def iter_camera_frames(
             frame = (
                 np.frombuffer(raw, dtype=np.uint8).reshape(out_h, out_w, _BYTES_PER_PIXEL).copy()
             )
+            if watchdog is not None:
+                watchdog.cancel()
             yield frame
             yielded += 1
 
             if max_frames is not None and yielded >= max_frames:
                 break
     finally:
+        if watchdog is not None:
+            watchdog.cancel()
         # Always tear down the subprocess — leaking ffmpeg keeps the
         # camera locked for the rest of the OS session.
         if proc.poll() is None:
