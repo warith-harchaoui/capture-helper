@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> None:
 
     @click.command(context_settings={"help_option_names": ["-h", "--help"]})
     @click.option("--host", envvar="CAPTURE_HELPER_HOST", default="127.0.0.1", show_default=True)
-    @click.option("--port", envvar="CAPTURE_HELPER_PORT", default=8000, type=int, show_default=True)
+    @click.option("--port", envvar="CAPTURE_HELPER_PORT", default=8003, type=int, show_default=True)
     def serve(host: str, port: int) -> None:
         """Serve the Capture Helper API and its MCP endpoint (/mcp)."""
         import uvicorn

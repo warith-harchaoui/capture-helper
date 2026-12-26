@@ -78,7 +78,7 @@ surfaces cannot drift and one process serves both doors.
 Register it with Claude Code:
 
 ```bash
-claude mcp add capture-helper --transport http http://127.0.0.1:8000/mcp
+claude mcp add capture-helper --transport http http://127.0.0.1:8003/mcp
 ```
 
 **An agent with these tools can open the user's camera and microphone.** Treat
