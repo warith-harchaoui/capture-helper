@@ -5,7 +5,7 @@ MCP tools, so any MCP-aware host (an agent runtime, an IDE integration, a
 custom shell) can call the camera/microphone capture layer as first-class
 tools: device enumeration and selection, one-shot camera/mic capture, live
 preview (JPEG/MJPEG/mic level), and the scene configurator (save/load/
-auto-populate). Uses `fastmcp` (https://github.com/tadata-org/fastmcp):
+auto-populate). Uses `fastmcp` (https://github.com/PrefectHQ/fastmcp):
 one wrapper publishes the whole existing HTTP surface, so the routes are
 never duplicated.
 

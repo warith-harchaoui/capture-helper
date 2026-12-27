@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`iter_camera_frames(first_frame_timeout=15.0)`.** A frame rate the camera does not offer left avfoundation, the macOS capture backend of ffmpeg, waiting forever. If no first frame arrives within `first_frame_timeout` seconds, ffmpeg is stopped. `TimeoutError` then names the likely cause with the commands that list the camera's modes (`ffmpeg -f avfoundation -list_devices true -i ""` on macOS, `v4l2-ctl --list-formats-ext` on Linux). `None` waits without limit.
+
+### Changed
+
+- **`capture-helper capture-camera` writes PNG by default.** Raw bgr24 frames opened in no viewer, so seeing one frame meant guessing its width, height and channel order. Each frame is now an 8-bit RGB PNG, encoded by the standard library alone. `--format bgr24` keeps the raw files.
+- **The "no device" message names the shell command.** It points to `capture-helper list-sources --kind KIND` beside `list_sources(KIND)` in Python.
+- **`capture-helper-mcp` listens on port 8003 by default, instead of 8000.** Nine bricks of the suite shared port 8000, so no two of them ran side by side. The suite's Code Mode gateway, one MCP endpoint in front of every running brick, found none of them to reach. `--port` and `CAPTURE_HELPER_PORT` choose another port as before.
+- **The Windows console fix comes from os-helper.** The cp1252 fix of the previous release now calls os-helper's `console_never_refuses_a_character()` in place of a local copy of that function. os-helper 4.3.0 is the new minimum.
+- **os-helper's `Catalog.render_page` draws the GUI page.** `render_gui` delegates to it. The page is identical to the byte, in French, in English and in an unknown language.
+- **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+
+### Fixed
+
+- **On macOS, a camera call without `fps` fails at once.** avfoundation blocks forever when given no frame rate, which the README warned about. `iter_camera_frames` now raises `ValueError` naming what to pass (`fps=30`, `--fps 30` on the command line, or a rate the device lists).
+- **`capture-helper-mcp` without its extra prints one line.** A missing extra ended in a traceback that buried the install command. The command, `--help` included, now prints that command (`pip install "capture-helper[mcp]"`) on one line and exits 1. A library import of the module raises `ImportError` as before.
+
 ## [1.7.1] - 2026-12-07
 
 ### Fixed
