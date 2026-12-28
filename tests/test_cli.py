@@ -70,7 +70,7 @@ def test_list_sources_runs_and_emits_json():
     """``capture-helper list-sources`` emits a JSON array."""
     result = CliRunner().invoke(cli_mod.cli, ["list-sources"])
     assert result.exit_code == 0
-    assert isinstance(json.loads(result.output), list)
+    assert isinstance(json.loads(result.output)["data"], list)
 
 
 def test_main_library_error_prints_clean_message_not_traceback(monkeypatch, capsys):
@@ -90,7 +90,8 @@ def test_main_library_error_prints_clean_message_not_traceback(monkeypatch, caps
         cli_mod.main()
     assert excinfo.value.code == 1
     captured = capsys.readouterr()
-    assert captured.err.strip() == "Error: No camera devices available"
+    # One line, naming the exception type (lot 7.3 of the suite).
+    assert captured.err.strip() == "Error: ValueError: No camera devices available"
     assert "Traceback" not in captured.err
 
 
@@ -160,7 +161,7 @@ def test_stream_mic_dead_device_exits_1_with_one_error_line(monkeypatch, capsysb
     assert _run_argv(monkeypatch, ["stream-mic", "--seconds", "1"]) == 1
     captured = capsysbinary.readouterr()
     assert captured.out == b""
-    assert captured.err.decode().startswith("Error: ffmpeg exited before yielding a frame")
+    assert captured.err.decode().startswith("Error: RuntimeError: ffmpeg exited before yielding a frame")
 
 
 @pytest.mark.parametrize("sub", ["capture-mic", "stream-mic"])

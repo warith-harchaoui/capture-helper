@@ -51,6 +51,7 @@ import os_helper as osh
 
 # Same underlying functions as the argparse twin — one source of truth.
 from . import (
+    envelope,
     ffmpeg_input_args,
     iter_camera_frames,
     iter_mic_audio,
@@ -72,7 +73,15 @@ from .scene import load_scene
 # ---------------------------------------------------------------------------
 
 
+class _Group(envelope.Group):
+    """The command group: one JSON envelope, one error line (see envelope)."""
+
+    # scene-auto prints a scene document meant for a file, so it stays bare.
+    json_by_default = frozenset({"list-sources", "pick-source", "scene-show"})
+
+
 @click.group(
+    cls=_Group,
     epilog="⭐️ on GitHub: https://github.com/warith-harchaoui/capture-helper",
     context_settings={"help_option_names": ["-h", "--help"], "max_content_width": 100},
 )
@@ -98,7 +107,7 @@ def cli() -> None:
 )
 def list_sources_cmd(kind: str | None) -> None:
     """Enumerate available capture devices (JSON output)."""
-    click.echo(json.dumps(list_sources(kind), indent=2))
+    envelope.emit(list_sources(kind))
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +122,7 @@ def list_sources_cmd(kind: str | None) -> None:
 def pick_source_cmd(kind: str, name: str | None, index: int | None) -> None:
     """Pick a single capture device by kind / name / index (JSON output)."""
     src = pick_source(kind, name_substring=name, index=index)
-    click.echo(json.dumps(src, indent=2))
+    envelope.emit(src)
 
 
 # ---------------------------------------------------------------------------
@@ -408,18 +417,16 @@ def stream_mic_cmd(
         frames_per_sec = max(1, 1000 // frame_ms)
         max_frames = int(seconds * frames_per_sec)
     src = pick_source("microphone", name_substring=name, index=index)
-    try:
-        rc = asyncio.run(
-            _stream_mic_to_stdout_async(
-                src,
-                target_sample_rate=sample_rate,
-                to_mono=mono,
-                frame_ms=frame_ms,
-                max_frames=max_frames,
-            )
+    # Ctrl-C reaches the group, which exits 130: an interrupted stream did not finish.
+    rc = asyncio.run(
+        _stream_mic_to_stdout_async(
+            src,
+            target_sample_rate=sample_rate,
+            to_mono=mono,
+            frame_ms=frame_ms,
+            max_frames=max_frames,
         )
-    except KeyboardInterrupt:
-        rc = 0
+    )
     if rc != 0:
         sys.exit(rc)
 
@@ -477,7 +484,7 @@ def scene_show_cmd(input_: str) -> None:
             for r in resolved
         ],
     }
-    click.echo(json.dumps(report, indent=2))
+    envelope.emit(report)
 
 
 def main() -> None:

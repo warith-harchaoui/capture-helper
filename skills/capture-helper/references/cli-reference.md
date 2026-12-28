@@ -52,8 +52,8 @@ capture-helper stream-mic     [--name …] [--index N] [--seconds S] \
 - `stream-mic` writes raw little-endian `float32` PCM to stdout, frame by
   frame, and never stops on its own unless `--seconds` is given. It is meant to
   be spawned as a subprocess by another program (a native app, an ASR process)
-  that consumes the pipe and kills it when done; a closed pipe or Ctrl-C ends
-  it cleanly.
+  that consumes the pipe and kills it when done. A closed pipe ends it with
+  exit 0; Ctrl-C exits 130, so an interrupted stream never reads as finished.
 - `--sample-rate 16000` with the default `--mono` is the suite's speech
   convention.
 

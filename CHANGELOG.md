@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **The read commands print one envelope, `{"ok", "data", "error"}`.** `list-sources`, `pick-source` and `scene-show` move their result under `data`. A failure sets `ok` to false and puts the exception type and its message in `error`. `scene-auto` without `--output` still prints a bare scene, since that document is meant for a file. Read `.data[0].name` where a script read `.[0].name`.
+- **`stream-mic` stopped by Ctrl-C exits 130.** It exited 0, as if the stream had run to its end. A closed pipe still exits 0.
+
 ### Added
 
 - **`iter_camera_frames(first_frame_timeout=15.0)`.** A frame rate the camera does not offer left avfoundation, the macOS capture backend of ffmpeg, waiting forever. If no first frame arrives within `first_frame_timeout` seconds, ffmpeg is stopped. `TimeoutError` then names the likely cause with the commands that list the camera's modes (`ffmpeg -f avfoundation -list_devices true -i ""` on macOS, `v4l2-ctl --list-formats-ext` on Linux). `None` waits without limit.

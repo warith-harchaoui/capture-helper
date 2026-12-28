@@ -510,11 +510,15 @@ Lectures — le catalogue de périphériques et le fragment ffmpeg :
 capture-helper list-sources --kind camera
 capture-helper pick-source --kind camera --name FaceTime
 # {
-#   "kind": "camera",
-#   "name": "FaceTime HD Camera",
-#   "index": 0,
-#   "platform": "darwin",
-#   "driver": "avfoundation"
+#   "ok": true,
+#   "data": {
+#     "kind": "camera",
+#     "name": "FaceTime HD Camera",
+#     "index": 0,
+#     "platform": "darwin",
+#     "driver": "avfoundation"
+#   },
+#   "error": null
 # }
 capture-helper input-args --kind microphone --index 1
 # -f avfoundation -i none:1
@@ -554,11 +558,13 @@ capture-helper scene-show --input studio.scene.json
 ```
 
 Une exception de la bibliothèque revient en une ligne sur stderr plus un code
-de sortie 1, pas en traceback :
+de sortie 1, jamais en traceback. Sur stdout, `ok` passe à faux dans
+l'enveloppe JSON (`ok`, `data`, `error`) qu'écrivent `list-sources`,
+`pick-source` et `scene-show`.
 
 ```bash
 capture-helper pick-source --kind microphone --name USB
-# Error: No microphone matches constraints (name_substring='USB', index=None).
+# Error: ValueError: No microphone matches constraints (name_substring='USB', index=None).
 # Catalog had 3 candidate(s); call list_sources('microphone') to inspect.
 ```
 
