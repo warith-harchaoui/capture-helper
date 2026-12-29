@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-29
+
 ### Changed (breaking)
 
 - **The read commands print one envelope, `{"ok", "data", "error"}`.** `list-sources`, `pick-source` and `scene-show` move their result under `data`. A failure sets `ok` to false and puts the exception type and its message in `error`. `scene-auto` without `--output` still prints a bare scene, since that document is meant for a file. Read `.data[0].name` where a script read `.[0].name`.
@@ -18,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Dependencies keep a floor only.** No requirement has an upper bound any more (`os-helper>=4.3.0` instead of `os-helper>=4.3.0,<5`). A cap published on PyPI stays frozen there, so each major of a sibling forced a release of this package before the two would install together.
+- **The JSON envelope comes from os-helper.** The command line builds on `os_helper.envelope` from os-helper 4.4.0, which replaces this package's own copy. What it prints stays the same.
 - **`capture-helper capture-camera` writes PNG by default.** Raw bgr24 frames opened in no viewer, so seeing one frame meant guessing its width, height and channel order. Each frame is now an 8-bit RGB PNG, encoded by the standard library alone. `--format bgr24` keeps the raw files.
 - **The "no device" message names the shell command.** It points to `capture-helper list-sources --kind KIND` beside `list_sources(KIND)` in Python.
 - **`capture-helper-mcp` listens on port 8003 by default, instead of 8000.** Nine bricks of the suite shared port 8000, so no two of them ran side by side. The suite's Code Mode gateway, one MCP endpoint in front of every running brick, found none of them to reach. `--port` and `CAPTURE_HELPER_PORT` choose another port as before.

@@ -260,7 +260,8 @@ embedded device) rather than orchestrated from Python.
 | v1.0.0 | Contracts frozen | The iterator contracts stop being provisional; CI becomes a blocking gate rather than a report |
 | v1.1.0 | MCP | The FastAPI app re-exposed as MCP tools (`capture-helper-mcp`, `[mcp]` extra) |
 | v1.6 | One door per surface | A single `click` command line replaces the argparse / click pair, and the GUI's strings move to a `gettext` catalogue |
-| **v1.7** (current: 1.7.1) | Named loggers | Every module logs under its own name (`logging.getLogger(__name__)`) |
+| v1.7 | Named loggers | Every module logs under its own name (`logging.getLogger(__name__)`) |
+| **v1.8** (current: 1.8.0) | JSON envelope | Every JSON the CLI prints reads `{ok, data, error}`; a failure is one line on stderr |
 | **next** | INPUT extended | Screen / window capture; basic filter chain (noise gate, gain, scale) |
 | **later** | PROCESS | Multi-source mixer: `mix_audio([sources], levels=[...])` + `compose_video([sources], layout=...)`, running a saved scene into a single output |
 

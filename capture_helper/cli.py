@@ -48,10 +48,10 @@ from pathlib import Path
 import click
 import numpy as np
 import os_helper as osh
+from os_helper import envelope
 
 # Same underlying functions as the argparse twin — one source of truth.
 from . import (
-    envelope,
     ffmpeg_input_args,
     iter_camera_frames,
     iter_mic_audio,

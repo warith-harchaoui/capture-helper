@@ -2,7 +2,7 @@
 Every JSON the CLI prints is one envelope, and an interruption is never 0.
 
 The suite settled the contract on 2026-12-28 (see
-:mod:`capture_helper.envelope`). ``list-sources``, ``pick-source`` and
+:mod:`os_helper.envelope`). ``list-sources``, ``pick-source`` and
 ``scene-show`` print ``{"ok", "data", "error"}``. ``scene-auto`` without
 ``--output`` prints a scene document meant for a file, so it stays bare.
 ``stream-mic`` stopped by Ctrl-C exited 0, as if it had finished: it now exits
