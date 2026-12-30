@@ -52,6 +52,7 @@ import wave
 import zipfile
 from contextlib import contextmanager
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 
@@ -71,6 +72,8 @@ except ImportError as exc:  # pragma: no cover
     ) from exc
 
 from . import (
+    Source,
+    SourceKind,
     ffmpeg_input_args,
     iter_camera_frames,
     iter_mic_audio,
@@ -244,7 +247,8 @@ def sources(
     ),
 ) -> JSONResponse:
     """Enumerate available capture devices as JSON."""
-    return JSONResponse(list_sources(kind))
+    # The Query pattern above admits only the two kinds.
+    return JSONResponse(list_sources(cast(SourceKind | None, kind)))
 
 
 @app.get("/pick", tags=["reads"])
@@ -255,7 +259,7 @@ def pick(
 ) -> JSONResponse:
     """Resolve a single capture device by kind / name / index."""
     try:
-        return JSONResponse(pick_source(kind, name_substring=name, index=index))
+        return JSONResponse(pick_source(cast(SourceKind, kind), name_substring=name, index=index))
     except ValueError as exc:
         # ``pick_source`` raises ``ValueError`` when no device matches
         # — surface that as a proper HTTP 404 rather than a 500.
@@ -270,7 +274,7 @@ def input_args(
 ) -> JSONResponse:
     """Print the ffmpeg ``-f DRIVER -i SPEC`` argv fragment for a resolved device."""
     try:
-        src = pick_source(kind, name_substring=name, index=index)
+        src = pick_source(cast(SourceKind, kind), name_substring=name, index=index)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return JSONResponse({"argv": ffmpeg_input_args(src)})
@@ -332,7 +336,7 @@ def capture_camera(
 
 
 async def _record_mic_to_wav(
-    src: dict,
+    src: Source,
     out_path: Path,
     *,
     target_sample_rate: int,

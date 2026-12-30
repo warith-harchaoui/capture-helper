@@ -52,6 +52,8 @@ from os_helper import envelope
 
 # Same underlying functions as the argparse twin — one source of truth.
 from . import (
+    Source,
+    SourceKind,
     ffmpeg_input_args,
     iter_camera_frames,
     iter_mic_audio,
@@ -105,7 +107,7 @@ def cli() -> None:
     default=None,
     help="Filter to one kind; omit to list both.",
 )
-def list_sources_cmd(kind: str | None) -> None:
+def list_sources_cmd(kind: SourceKind | None) -> None:
     """Enumerate available capture devices (JSON output)."""
     envelope.emit(list_sources(kind))
 
@@ -119,7 +121,7 @@ def list_sources_cmd(kind: str | None) -> None:
 @click.option("--kind", type=click.Choice(["camera", "microphone"]), required=True)
 @click.option("--name", default=None, help="Case-insensitive substring on the device name.")
 @click.option("--index", type=int, default=None, help="Exact index match.")
-def pick_source_cmd(kind: str, name: str | None, index: int | None) -> None:
+def pick_source_cmd(kind: SourceKind, name: str | None, index: int | None) -> None:
     """Pick a single capture device by kind / name / index (JSON output)."""
     src = pick_source(kind, name_substring=name, index=index)
     envelope.emit(src)
@@ -134,7 +136,7 @@ def pick_source_cmd(kind: str, name: str | None, index: int | None) -> None:
 @click.option("--kind", type=click.Choice(["camera", "microphone"]), required=True)
 @click.option("--name", default=None, help="Case-insensitive substring on the device name.")
 @click.option("--index", type=int, default=None, help="Exact index match.")
-def input_args_cmd(kind: str, name: str | None, index: int | None) -> None:
+def input_args_cmd(kind: SourceKind, name: str | None, index: int | None) -> None:
     """Print the ffmpeg ``-f DRIVER -i SPEC`` argv fragment for a resolved device."""
     src = pick_source(kind, name_substring=name, index=index)
     click.echo(" ".join(ffmpeg_input_args(src)))
@@ -256,7 +258,7 @@ def capture_camera_cmd(
 
 
 async def _mic_to_wav_async(
-    src: dict,
+    src: Source,
     out_path: Path,
     *,
     target_sample_rate: int,
@@ -347,7 +349,7 @@ def capture_mic_cmd(
 
 
 async def _stream_mic_to_stdout_async(
-    src: dict,
+    src: Source,
     *,
     target_sample_rate: int,
     to_mono: bool,

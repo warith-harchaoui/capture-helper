@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **mypy checks `capture_helper` in the pre-push gate and in CI.** The CLI and the HTTP API now pass a device kind typed `SourceKind` and a device typed `Source`, where they used to pass a bare `str` and a bare `dict`.
+
 ## [1.8.0] - 2026-12-29
 
 ### Changed (breaking)
