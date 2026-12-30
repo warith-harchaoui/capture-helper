@@ -30,11 +30,11 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 from __future__ import annotations
 
 import logging
-import shutil
 import subprocess
 from collections.abc import Iterator
 
 import numpy as np
+import os_helper as osh
 
 from .camera import iter_camera_frames
 from .mic import iter_mic_audio
@@ -73,7 +73,7 @@ def _ensure_ffmpeg() -> None:
         When the ``ffmpeg`` binary cannot be located.
     """
     # Centralised so every preview entry point gives the same install hint.
-    if shutil.which("ffmpeg") is None:
+    if osh.which("ffmpeg") is None:
         raise FileNotFoundError(
             "ffmpeg not found on PATH — install via 'brew install ffmpeg' "
             "(install brew thanks to https://brew.sh/), 'sudo apt install ffmpeg', "

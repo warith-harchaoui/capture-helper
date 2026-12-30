@@ -38,10 +38,10 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 
 from __future__ import annotations
 
-import platform
-import shutil
 import subprocess
 from typing import Literal, TypedDict
+
+import os_helper as osh
 
 SourceKind = Literal["camera", "microphone"]
 
@@ -83,19 +83,20 @@ class Source(TypedDict):
 
 def _run_ffmpeg_list_devices(driver: str) -> str:
     """Shell out to ffmpeg and return stderr (where -list_devices writes)."""
-    if shutil.which("ffmpeg") is None:
+    if osh.which("ffmpeg") is None:
         return ""
     try:
         # -f <driver> -list_devices true -i ""  — exits non-zero by design.
-        proc = subprocess.run(
+        # osh.system reads UTF-8 output as UTF-8 and anything else in the
+        # Windows ANSI code page, so accented dshow names come back intact.
+        proc = osh.system(
             ["ffmpeg", "-hide_banner", "-f", driver, "-list_devices", "true", "-i", ""],
-            capture_output=True,
-            text=True,
-            check=False,
+            check_exitcode=False,
             timeout=10,
+            log=False,
         )
         # The device list comes on stderr; some ffmpeg builds also dump it on stdout.
-        return (proc.stderr or "") + "\n" + (proc.stdout or "")
+        return proc["err"] + "\n" + proc["out"]
     except (subprocess.TimeoutExpired, OSError):
         return ""
 
@@ -233,17 +234,16 @@ def _list_linux_devices() -> list[Source]:
             }
         )
     # Microphones: PulseAudio only (no ALSA fallback, see the docstring).
-    if shutil.which("pactl") is not None:
+    if osh.which("pactl") is not None:
         try:
-            proc = subprocess.run(
+            proc = osh.system(
                 ["pactl", "list", "short", "sources"],
-                capture_output=True,
-                text=True,
-                check=False,
+                check_exitcode=False,
                 timeout=5,
+                log=False,
             )
             mic_idx = 0
-            for line in (proc.stdout or "").splitlines():
+            for line in proc["out"].splitlines():
                 parts = line.split("\t")
                 if len(parts) < 2:
                     continue
@@ -287,16 +287,14 @@ def list_sources(kind: SourceKind | None = None) -> list[Source]:
     >>> for s in list_sources("microphone"):
     ...     print(f"[{s['index']}] {s['name']} (driver={s['driver']})")
     """
-    system = platform.system().lower()
-
     sources: list[Source]
-    if system == "darwin":
+    if osh.macos():
         stderr = _run_ffmpeg_list_devices("avfoundation")
         sources = _parse_avfoundation_devices(stderr)
-    elif system == "windows":
+    elif osh.windows():
         stderr = _run_ffmpeg_list_devices("dshow")
         sources = _parse_dshow_devices(stderr)
-    elif system == "linux":
+    elif osh.linux():
         sources = _list_linux_devices()
     else:
         sources = []

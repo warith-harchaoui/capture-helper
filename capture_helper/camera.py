@@ -39,13 +39,12 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 from __future__ import annotations
 
 import logging
-import shutil
 import subprocess
-import sys
 import threading
 from collections.abc import Iterator
 
 import numpy as np
+import os_helper as osh
 
 from .sources import Source, ffmpeg_input_args
 
@@ -241,7 +240,7 @@ def iter_camera_frames(
     # cryptic ffmpeg failure later.
     if source["kind"] != "camera":
         raise ValueError(f"iter_camera_frames expects a camera source, got kind={source['kind']!r}")
-    if shutil.which("ffmpeg") is None:
+    if osh.which("ffmpeg") is None:
         raise FileNotFoundError(
             "ffmpeg not found on PATH — install via 'brew install ffmpeg' "
             "(install brew thanks to https://brew.sh/), 'sudo apt install ffmpeg', "
@@ -280,7 +279,7 @@ def iter_camera_frames(
             "ahead of time."
         )
 
-    if fps is None and sys.platform == "darwin":
+    if fps is None and osh.macos():
         # avfoundation blocks forever, it does not fail, when no frame rate
         # is given: the README warned, and still the call hung. Refusing
         # here turns a silent hang into one line that says what to pass.

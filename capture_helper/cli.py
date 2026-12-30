@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import struct
 import sys
 import wave
@@ -502,6 +503,9 @@ def main() -> None:
     ``BaseException`` this does not catch, so it passes through untouched.
     """
     osh.console_never_refuses_a_character()
+    # Warnings go to stderr with their logger name; stdout carries the result
+    # (often a JSON envelope) and nothing else. INFO progress stays quiet.
+    osh.init_logging(level=logging.WARNING, stdout=False)
     try:
         cli()
     except Exception as err:  # noqa: BLE001 — last resort: see docstring

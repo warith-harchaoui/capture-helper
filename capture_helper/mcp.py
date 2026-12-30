@@ -32,11 +32,14 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
+
+import os_helper as osh
 
 try:
     from fastmcp import FastMCP
@@ -103,6 +106,9 @@ def main(argv: list[str] | None = None) -> None:
         """Serve the Capture Helper API and its MCP endpoint (/mcp)."""
         import uvicorn
 
+        # Library warnings reach stderr with their logger name; uvicorn keeps
+        # its own access and error loggers.
+        osh.init_logging(level=logging.WARNING, stdout=False)
         print(f"Capture Helper API + MCP -> http://{host}:{port}  (MCP at /mcp)")
         uvicorn.run(app, host=host, port=port, workers=1)
 

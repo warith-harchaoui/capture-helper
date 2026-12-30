@@ -242,8 +242,8 @@ def test_macos_camera_without_fps_refuses_instead_of_hanging(monkeypatch):
 
     from capture_helper import camera
 
-    monkeypatch.setattr(camera.sys, "platform", "darwin")
-    monkeypatch.setattr(camera.shutil, "which", lambda name: name)  # "ffmpeg is on PATH"
+    monkeypatch.setattr(camera.osh, "macos", lambda: True)
+    monkeypatch.setattr(camera.osh, "which", lambda name: name)  # "ffmpeg is on PATH"
     monkeypatch.setattr(
         camera.subprocess, "Popen", lambda *a, **k: pytest.fail("ffmpeg launched without fps")
     )

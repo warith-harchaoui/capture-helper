@@ -12,7 +12,7 @@
 # The os-helper pin is kept in lock-step with the release tag below.
 
 # --- Suite dependency -----------------------------------------------------
-os-helper>=4.4.0
+os-helper>=5.1.0
 # --- Core runtime ---------------------------------------------------------
 numpy>=1.23
 click>=8.1        # the CLI is click-built and not optional since the argparse door was dropped
