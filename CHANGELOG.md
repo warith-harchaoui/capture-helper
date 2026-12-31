@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-31
+
 ### Changed
 
 - **Accented device names survive the listing on Windows.** `list_sources` runs ffmpeg and `pactl` through `osh.system`, which reads UTF-8 as UTF-8 and any other text in the ANSI code page. `subprocess.run(text=True)` decoded it with the locale code page, which garbled a name such as `Micro (Réalité)`. The new minimum is os-helper 5.1.0, the first release that decodes this way.
